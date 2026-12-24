@@ -63,6 +63,7 @@ input{
  text-align:center;
 }
 footer{padding:20px;font-size:13px}
+@keyframes popIn{from{opacity:0;transform:scale(.7) translateY(15px)}to{opacity:1;transform:scale(1) translateY(0)}}
 </style>
 </head>
 <body>
@@ -178,81 +179,107 @@ footer{padding:20px;font-size:13px}
 
 <script>
 function go(id){
- document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  const section = document.getElementById(id);
+  if(section) section.scrollIntoView({behavior:'smooth'});
 }
 
 // Floating hearts
 setInterval(()=>{
- let h=document.createElement('div');
- h.className='heart';
- h.textContent=['💗','💕','🌸','✨','🦋'][Math.floor(Math.random()*5)];
- h.style.left=Math.random()*100+'vw';
- h.style.fontSize=(18+Math.random()*20)+'px';
- document.body.appendChild(h);
- setTimeout(()=>h.remove(),7000);
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent=['💗','💕','🌸','✨','🦋'][Math.floor(Math.random()*5)];
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(18+Math.random()*20)+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),7000);
 },450);
 
-// Funny angry button
+// Infinite Angry Mode: each click shows the next surprise
+let angryCount=0;
+const angrySurprises=[
+  {title:"🚨 TEDDY BEAR EMERGENCY!",emoji:"🧸🧸🧸",message:"Niharika is still angry! Sending 100 teddy bears immediately!",color:"#ffe0ed"},
+  {title:"⚠️ ANGER LEVEL: 1000%",emoji:"😤🔥",message:"System crash! Itna gussa? Madam, please restart your smile! 😂",color:"#ffe5dc"},
+  {title:"🍫 CHOCOLATE THERAPY!",emoji:"🍫🍩🍪",message:"Doctor's recommendation: Unlimited chocolates and zero tension!",color:"#f8e5d5"},
+  {title:"⚖️ FRIENDSHIP COURT!",emoji:"👩‍⚖️🐻",message:"Court's decision: Both parties should talk and understand each other!",color:"#e8e1ff"},
+  {title:"🥺 SAD TEDDY REPORT",emoji:"🐻💧",message:"Teddy says: Please don't stay upset. We miss your smile!",color:"#e1f2ff"},
+  {title:"🎁 SECRET DELIVERY!",emoji:"💝✨",message:"A package containing 1000 virtual hugs has arrived for Niharika!",color:"#ffe4f2"},
+  {title:"😂 FRIENDSHIP ALERT!",emoji:"📢💗",message:"Your bestie has officially run out of ideas to make you smile!",color:"#fff0cf"}
+];
+
 function angryMode(){
- document.getElementById('reaction').textContent=
- '🚨 ALERT! NIHARIKA IS STILL ANGRY!';
- document.getElementById('extra').innerHTML=
- '<p>Sending emergency teddy bears...</p><div class="emoji">🧸🧸🧸</div><p>ERROR 404: Anger level too high! 😂</p>';
+  const surprise=angrySurprises[angryCount % angrySurprises.length];
+  angryCount++;
+
+  const reaction=document.getElementById('reaction');
+  const extra=document.getElementById('extra');
+
+  if(reaction) reaction.textContent=surprise.title;
+  if(extra){
+    extra.innerHTML=`
+      <div style="background:${surprise.color};padding:22px;border-radius:22px;margin-top:15px;animation:popIn .4s ease;">
+        <div style="font-size:65px;margin:10px">${surprise.emoji}</div>
+        <p style="font-weight:bold;color:#79415e">${surprise.message}</p>
+        <p style="margin-top:12px;font-size:13px">Surprise number: ${angryCount} 😂</p>
+      </div>`;
+  }
 }
+
 function happyMode(){
- document.getElementById('reaction').textContent=
- 'MISSION SUCCESSFULLY PROGRESSING! 🎉';
- document.getElementById('extra').innerHTML=
- '<div class="emoji">🥹💗</div><p>One tiny smile detected! Sending 100 hugs!</p>';
+  document.getElementById('reaction').textContent='MISSION SUCCESSFULLY PROGRESSING! 🎉';
+  document.getElementById('extra').innerHTML='<div class="emoji">🥹💗</div><p>One tiny smile detected! Sending 100 hugs!</p>';
 }
 
 // Heart game
 let count=0;
 function catchHeart(){
- if(count>=5)return;
- count++;
- document.getElementById('score').textContent=count+' / 5 hearts';
- let msgs=[
- 'Ohooo! Super fast! 😎',
- 'Nice catch, madam! 😂',
- 'Three! Just like your drama level! 🤭',
- 'Almost there! 💗',
- 'YOU DID IT!! 🥳'
- ];
- document.getElementById('gameMessage').textContent=msgs[count-1];
- let t=document.getElementById('target');
- t.style.left=Math.random()*75+'%';
- t.style.top=Math.random()*70+'%';
- if(count===5){
-  t.textContent='🏆';
-  document.getElementById('letterButton').classList.remove('hidden');
- }
+  if(count>=5) return;
+  count++;
+  document.getElementById('score').textContent=count+' / 5 hearts';
+
+  const msgs=[
+    'Ohooo! Super fast! 😎',
+    'Nice catch, madam! 😂',
+    'Three! Just like your drama level! 🤭',
+    'Almost there! 💗',
+    'YOU DID IT!! 🥳'
+  ];
+  document.getElementById('gameMessage').textContent=msgs[count-1];
+
+  const target=document.getElementById('target');
+  target.style.left=Math.random()*75+'%';
+  target.style.top=Math.random()*70+'%';
+
+  if(count===5){
+    target.textContent='🏆';
+    document.getElementById('letterButton').classList.remove('hidden');
+  }
 }
+
 function resetGame(){
- count=0;
- document.getElementById('score').textContent='0 / 5 hearts';
- document.getElementById('gameMessage').textContent="Let's see how fast you are! 😎";
- document.getElementById('target').textContent='💗';
- document.getElementById('letterButton').classList.add('hidden');
+  count=0;
+  document.getElementById('score').textContent='0 / 5 hearts';
+  document.getElementById('gameMessage').textContent="Let's see how fast you are! 😎";
+  document.getElementById('target').textContent='💗';
+  document.getElementById('letterButton').classList.add('hidden');
 }
 
 // Hug surprise
 function hug(){
- document.getElementById('hugMessage').innerHTML=
- 'VIRTUAL HUG DELIVERED!! 🫂💗<br>Duration: FOREVER 😂';
+  document.getElementById('hugMessage').innerHTML='VIRTUAL HUG DELIVERED!! 🫂💗<br>Duration: FOREVER 😂';
 }
+
 function confetti(){
- document.getElementById('lastMessage').innerHTML=
- 'Niharika, you are officially too special to lose over a small misunderstanding. 💗<br>Now go smile, you little drama queen! 😂🌷';
- for(let i=0;i<35;i++){
-  let h=document.createElement('div');
-  h.className='heart';
-  h.textContent=['💖','🎉','✨','🌸'][Math.floor(Math.random()*4)];
-  h.style.left=Math.random()*100+'vw';
-  h.style.animationDuration='3s';
-  document.body.appendChild(h);
-  setTimeout(()=>h.remove(),3000);
- }
+  document.getElementById('lastMessage').innerHTML='Niharika, you are officially too special to lose over a small misunderstanding. 💗<br>Now go smile, you little drama queen! 😂🌷';
+
+  for(let i=0;i<35;i++){
+    const h=document.createElement('div');
+    h.className='heart';
+    h.textContent=['💖','🎉','✨','🌸'][Math.floor(Math.random()*4)];
+    h.style.left=Math.random()*100+'vw';
+    h.style.animationDuration='3s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),3000);
+  }
 }
 </script>
 </body>
